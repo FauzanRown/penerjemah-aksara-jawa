@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Penerjemah aksara Jawa</title>
+<meta name="claude:search" content="Aplikasi web penerjemah aksara Jawa (hanacaraka) berbahasa Indonesia. Pengguna memotret, mengunggah dan memotong foto, menulis di kanvas, atau mengetik, lalu melihat dan mengoreksi bacaannya. Ada pelajaran 20 aksara dasar, pengumpul dataset tulisan tangan dengan unduhan ZIP, dan halaman evaluasi model dengan confusion matrix. Tampilan kuning kunyit dan ungu tua bermotif batik kawung. Pengenalan gambar masih memakai hasil contoh.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Utama">
+    <a class="merek" href="#terjemah"><span class="jw" aria-hidden="true">ꦗ</span>Carakan</a>
+    <div class="menu">
+      <a href="#terjemah">Terjemah</a>
+      <a href="#belajar">Belajar</a>
+      <a href="#dataset">Dataset</a>
+      <a href="#model">Model</a>
+    </div>
+  </nav>
+</header>
+
+<div id="v-terjemah">
+<div class="hero">
+  <h1>Baca aksara Jawa dari foto, tulisan tangan, atau teks</h1>
+
+  <main class="alat" id="alat">
+    <div class="tab" role="tablist" aria-label="Cara memasukkan aksara">
+      <button role="tab" id="tab-foto" aria-controls="p-foto" data-mode="foto">Foto</button>
+      <button role="tab" id="tab-tulis" aria-controls="p-tulis" data-mode="tulis">Tulis tangan</button>
+      <button role="tab" id="tab-ketik" aria-controls="p-ketik" data-mode="ketik">Ketik</button>
+    </div>
+    <div class="isi">
+      <div class="masukan">
+        <section id="p-foto" role="tabpanel" aria-labelledby="tab-foto">
+          <div class="panggung" id="panggung"></div>
+          <div class="kendali" id="k-pilih">
+            <div class="baris">
+              <label class="tombol utama" for="berkas">Pilih foto</label>
+              <input type="file" id="berkas" accept="image/*" class="sr">
+              <button class="tombol" id="buka-kamera">Buka kamera</button>
+              <button class="tombol" id="ubah-potongan" hidden>Ubah potongan</button>
+            </div>
+            <p class="kecil" id="pesan-foto" role="status">Foto juga bisa diseret atau ditempel ke sini.</p>
+            <div class="baris" id="contoh" role="group" aria-label="Gambar contoh"></div>
+          </div>
+          <div class="kendali" id="k-potong" hidden>
+            <div class="baris">
+              <button class="tombol" id="putar-kiri">Putar kiri</button>
+              <button class="tombol" id="putar-kanan">Putar kanan</button>
+              <label for="miring">Luruskan</label>
+              <input type="range" id="miring" min="-45" max="45" value="0">
+              <output id="nilai-miring" for="miring">0°</output>
+            </div>
+            <div class="baris">
+              <button class="tombol utama" id="baca">Baca aksara</button>
+              <button class="tombol" id="ulang-potong">Atur ulang</button>
+              <button class="tombol" id="batal-potong">Batal</button>
+            </div>
+          </div>
+          <div class="kendali" id="k-kamera" hidden>
+            <div class="baris">
+              <button class="tombol utama" id="jepret">Ambil foto</button>
+              <button class="tombol" id="balik-kamera">Ganti kamera</button>
+              <button class="tombol" id="tutup-kamera">Tutup kamera</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="p-tulis" role="tabpanel" aria-labelledby="tab-tulis" hidden>
+          <div class="kertas">
+            <span class="jiplak jw" id="jiplak" aria-hidden="true"></span>
+            <canvas id="kanvas" aria-label="Area menulis aksara"></canvas>
+          </div>
+          <div class="baris">
+            <label for="pilih-jiplak">Jiplak</label>
+            <select id="pilih-jiplak"></select>
+            <label for="tebal">Tebal</label>
+            <input type="range" id="tebal" min="4" max="28" value="12">
+          </div>
+          <div class="baris">
+            <button class="tombol utama" id="kenali">Kenali tulisan</button>
+            <button class="tombol" id="urung">Urungkan</button>
+            <button class="tombol" id="bersih">Bersihkan</button>
+          </div>
+        </section>
+
+        <section id="p-ketik" role="tabpanel" aria-labelledby="tab-ketik" hidden>
+          <div class="arah">
+            <span id="dari"></span>
+            <button class="tombol" id="tukar" aria-label="Tukar arah terjemahan">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>
+            </button>
+            <span id="ke"></span>
+          </div>
+          <label class="sr" for="teks">Teks yang diterjemahkan</label>
+          <textarea id="teks" rows="4" maxlength="500" spellcheck="false"></textarea>
+          <div id="bantu-latin">
+            <div class="baris" id="frasa" role="group" aria-label="Contoh kalimat"></div>
+            <label class="cek"><input type="checkbox" id="spasi"> Pisahkan kata dengan spasi</label>
+            <p class="kecil">Tulis <b>é</b> atau <b>è</b> untuk taling (dumèh) dan <b>e</b> biasa untuk pepet (sega).</p>
+          </div>
+          <div id="papan-ketik" hidden></div>
+        </section>
+      </div>
+
+      <section class="hasil" id="hasil" aria-live="polite" aria-label="Hasil terjemahan"></section>
+    </div>
+  </main>
+
+  <section class="riwayat" id="riwayat" hidden>
+    <div class="baris"><h2>Tersimpan</h2><button class="tombol" id="hapus-riwayat">Hapus semua</button></div>
+    <ul id="daftar-riwayat"></ul>
+  </section>
+</div>
+
+<section class="belajar" id="belajar">
+  <h2>Dua puluh aksara dasar</h2>
+  <p>Urutannya membentuk tembang tentang dua utusan yang bertarung sama kuat. Pilih satu aksara untuk melihat pasangan dan sandhangannya.</p>
+  <div class="dua">
+    <div id="tabel"></div>
+    <aside id="rinci" aria-live="polite"></aside>
+  </div>
+</section>
+</div>
+
+<main id="v-dataset" hidden>
+  <div class="hero">
+    <h1>Kumpulkan tulisan tangan untuk melatih model</h1>
+    <div class="alat isi">
+      <section class="masukan" aria-label="Menulis">
+        <div class="minta"><p>Tulis <b id="d-minta"></b></p><span class="jw" id="d-aksara" aria-hidden="true"></span></div>
+        <div class="kertas persegi"><canvas id="d-kanvas" aria-label="Area menulis untuk dataset"></canvas></div>
+        <div class="baris">
+          <button class="tombol utama" id="d-simpan">Simpan dan lanjut</button>
+          <button class="tombol" id="d-lewati">Lewati</button>
+          <button class="tombol" id="d-urung">Urungkan</button>
+          <button class="tombol" id="d-bersih">Bersihkan</button>
+        </div>
+        <p class="kecil" id="d-kabar" role="status">Setiap tulisan disimpan sebagai PNG 256 × 256 piksel berlatar putih.</p>
+      </section>
+      <section class="hasil" aria-label="Kemajuan">
+        <div class="setelan">
+          <label for="d-kelompok">Kelompok<select id="d-kelompok"></select></label>
+          <label for="d-target">Target per aksara<input type="number" id="d-target" min="1" max="999"></label>
+          <label for="d-penulis">Kode penulis<input type="text" id="d-penulis" maxlength="12" autocomplete="off"></label>
+          <label for="d-tebal">Tebal garis<input type="range" id="d-tebal" min="4" max="28" value="14"></label>
+        </div>
+        <p class="kecil">Pakai kode, bukan nama asli. Kode membantu memisahkan data latih dan uji berdasarkan penulis.</p>
+        <label class="cek"><input type="checkbox" id="d-contoh"> Tampilkan contoh aksara</label>
+        <div class="kelas" id="d-kelas" role="group" aria-label="Pilih aksara"></div>
+      </section>
+    </div>
+  </div>
+  <section class="belajar">
+    <div class="dua">
+      <div>
+        <h2 id="d-judul-galeri"></h2>
+        <p id="d-kosong">Belum ada. Tulis di kanvas, lalu pilih Simpan dan lanjut.</p>
+        <ul class="galeri" id="d-galeri"></ul>
+      </div>
+      <aside class="ekspor">
+        <h3>Unduh dataset</h3>
+        <dl><div><dt>Tulisan</dt><dd id="d-total">0</dd></div><div><dt>Penulis</dt><dd id="d-orang">0</dd></div><div><dt>Koreksi</dt><dd id="d-koreksi">0</dd></div></dl>
+        <p>ZIP berisi satu folder per aksara dan berkas label CSV. Folder “tulisan” bisa langsung dibaca Keras atau PyTorch.</p>
+        <p>Data hanya tersimpan di browser ini. Unduh secara berkala agar tidak hilang.</p>
+        <p id="d-sementara" hidden><b>Browser ini tidak mengizinkan penyimpanan, jadi data hilang saat halaman ditutup.</b></p>
+        <button class="tombol" id="d-unduh">Unduh ZIP</button>
+        <button class="tombol garis" id="d-hapus">Hapus semua data</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<main id="v-model" hidden>
+  <div class="hero">
+    <h1>Seberapa baik model membaca aksara Jawa</h1>
+    <div class="baris atas-model">
+      <p>Isi hasil pelatihan di berkas <code>js/model-info.js</code>.</p>
+      <button class="tombol gelap" id="m-alih"></button>
+    </div>
+    <p class="spanduk" id="m-spanduk" hidden role="status">Semua angka di halaman ini hanya contoh, bukan hasil model Anda.</p>
+    <dl class="angka" id="m-angka"></dl>
+    <div class="alat panel">
+      <h2>Confusion matrix</h2>
+      <p>Baris adalah aksara sebenarnya, kolom adalah tebakan model. Warna pekat di diagonal berarti tebakan benar.</p>
+      <div class="gulir" tabindex="0" role="region" aria-label="Confusion matrix"><table id="m-matriks"></table></div>
+      <h3>Paling sering tertukar</h3>
+      <ul id="m-tertukar"></ul>
+      <details id="m-perkelas"><summary>Presisi, recall, dan F1 tiap aksara</summary>
+        <div class="gulir"><table class="biasa"><thead><tr><th>Aksara</th><th>Presisi</th><th>Recall</th><th>F1</th><th>Gambar</th></tr></thead><tbody id="m-kelas"></tbody></table></div>
+      </details>
+    </div>
+  </div>
+  <section class="belajar">
+    <h2>Arsitektur</h2>
+    <ol id="m-lapis"></ol>
+    <dl id="m-rincian"></dl>
+  </section>
+  <div class="hero">
+    <div class="alat panel">
+      <h2>Pelatihan</h2>
+      <p class="legenda"><span><i style="background:var(--seri1)"></i>Latih</span><span><i style="background:var(--seri2)"></i>Validasi</span></p>
+      <div class="kurva">
+        <div><h3>Akurasi</h3><div class="grafik" id="m-akurasi" data-nama="Akurasi"></div></div>
+        <div><h3>Loss</h3><div class="grafik" id="m-loss" data-nama="Loss"></div></div>
+      </div>
+      <h3>Pembagian data</h3>
+      <div class="bagi" id="m-data"></div>
+    </div>
+  </div>
+  <div id="m-tip" hidden></div>
+</main>
+
+<footer><span class="jw" aria-hidden="true" id="salam"></span><p>Carakan, proyek deep learning penerjemah aksara Jawa. Pengenalan gambar masih memakai hasil contoh sampai model AI disambungkan.</p></footer>
+
+<script src="js/alat.js"></script>
+<script src="js/aksara.js"></script>
+<script src="js/api.js"></script>
+<script src="js/potong.js"></script>
+<script src="js/app.js"></script>
+<script src="js/dataset.js"></script>
+<script src="js/model-info.js"></script>
+<script src="js/model.js"></script>
+</body>
+</html>
